@@ -45,22 +45,24 @@ export const loader = async ({ request }) => {
 export default function WishlistPage() {
   const { customers, items, products } = useLoaderData();
   return (
-    <s-page heading="Wishlist">
-      <div className="mx-auto max-w-[1240px] px-7 py-7 pb-14 font-sans text-wishlist-ink max-md:px-4 max-md:py-6">
-        <header className="dashboard-header">
-          <div>
-            <p className="eyebrow">WISHLIST ITEMS</p>
-            <h1>Saved products across customers</h1>
-            <p className="muted">
-              Server-side wishlist records for signed-in shoppers.
-            </p>
-          </div>
-        </header>
+    <s-page
+      heading="Wishlist"
+      subheading="Saved products across signed-in customer wishlists."
+      inlineSize="large"
+    >
+      <div className="font-sans text-wishlist-ink">
         <section className="mb-5 grid grid-cols-4 gap-[18px] max-md:grid-cols-2">
           <Metric label="Customer wishlists" value={customers} />
           <Metric label="Saved items" value={items} />
         </section>
-        <s-card class="top-products-card rounded-xl block border border-wishlist-line bg-white px-6 py-6 shadow-sm">
+        <s-box
+          class="top-products-card block"
+          padding="base"
+          background="base"
+          borderWidth="base"
+          borderColor="base"
+          borderRadius="base"
+        >
           <div className="card-heading">
             <div>
               <h2>Most saved products</h2>
@@ -79,7 +81,7 @@ export default function WishlistPage() {
           ) : (
             <p className="empty-state">No signed-in customer wishlists yet.</p>
           )}
-        </s-card>
+        </s-box>
       </div>
     </s-page>
   );
@@ -87,10 +89,19 @@ export default function WishlistPage() {
 
 function Metric({ label, value }) {
   return (
-    <s-card class="metric rounded-xl border border-wishlist-line bg-white p-3 shadow-sm">
-      <span className="metric-label">{label}</span>
-      <strong>{Number(value).toLocaleString()}</strong>
-    </s-card>
+    <s-box
+      class="metric"
+      padding="base"
+      background="base"
+      borderWidth="base"
+      borderColor="base"
+      borderRadius="base"
+    >
+      <div className="metric-content">
+        <span className="metric-label">{label}</span>
+        <strong>{Number(value).toLocaleString()}</strong>
+      </div>
+    </s-box>
   );
 }
 export const headers = (headersArgs) => boundary.headers(headersArgs);

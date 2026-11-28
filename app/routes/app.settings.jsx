@@ -15,24 +15,21 @@ export const loader = async ({ request }) => {
 export default function SettingsPage() {
   const { wishlistUrl, themeEditorUrl } = useLoaderData();
   return (
-    <s-page heading="Settings">
-      <div className="mx-auto max-w-[1240px] px-7 py-7 pb-14 font-sans text-wishlist-ink max-md:px-4 max-md:py-6">
-        <div className="mb-6 flex items-start justify-between gap-6">
-          <div>
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-wishlist-orange">
-              APP SETTINGS
-            </p>
-            <p className="settings-kicker">
-              A confident setup for your storefront.
-            </p>
-            <p className="muted settings-intro">
-              Connect the wishlist experience to your Shopify theme and keep it
-              ready for customers.
-            </p>
-          </div>
-        </div>
+    <s-page
+      heading="Settings"
+      subheading="Connect the wishlist experience to your Shopify theme and keep it ready for customers."
+      inlineSize="large"
+    >
+      <div className="font-sans text-wishlist-ink">
         <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
-          <s-card class="quick-card settings-link-card overflow-hidden rounded-xl border border-wishlist-line bg-white p-0 shadow-sm">
+          <s-box
+            class="quick-card settings-link-card overflow-hidden"
+            padding="none"
+            background="base"
+            borderWidth="base"
+            borderColor="base"
+            borderRadius="base"
+          >
             <div className="settings-card-content flex flex-col items-start gap-3 px-6 py-6">
               <div className="settings-card-icon mb-4 grid h-9 w-9 place-items-center rounded-lg bg-[#fff0e8] text-wishlist-orange">
                 <s-icon type="question-circle" />
@@ -46,8 +43,15 @@ export default function SettingsPage() {
                 Add widget in Theme Editor
               </s-button>
             </div>
-          </s-card>
-          <s-card class="performance-card settings-link-card overflow-hidden rounded-xl border border-wishlist-line bg-white p-0 shadow-sm">
+          </s-box>
+          <s-box
+            class="performance-card settings-link-card overflow-hidden"
+            padding="none"
+            background="base"
+            borderWidth="base"
+            borderColor="base"
+            borderRadius="base"
+          >
             <div className="settings-card-content flex flex-col items-start gap-3 px-6 py-6">
               <div className="settings-card-icon mb-4 grid h-9 w-9 place-items-center rounded-lg bg-[#fff0e8] text-wishlist-orange">
                 <s-icon type="settings" />
@@ -61,9 +65,16 @@ export default function SettingsPage() {
                 Open customization
               </s-button>
             </div>
-          </s-card>
+          </s-box>
         </div>
-        <s-card class="quick-card mt-6 rounded-xl border border-wishlist-line bg-white px-6 py-6 shadow-sm">
+        <s-box
+          class="quick-card mt-6"
+          padding="base"
+          background="base"
+          borderWidth="base"
+          borderColor="base"
+          borderRadius="base"
+        >
           <div className="flex flex-wrap items-center justify-between gap-5">
             <div>
               <h2>Wishlist page link</h2>
@@ -84,7 +95,7 @@ export default function SettingsPage() {
               </s-button>
             </div>
           </div>
-        </s-card>
+        </s-box>
       </div>
     </s-page>
   );

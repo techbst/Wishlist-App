@@ -7,9 +7,15 @@ export const loader = async ({ request }) => {
     throw redirect(`/app?${url.searchParams.toString()}`);
   }
 
-  throw redirect("/auth/login");
+  return null;
 };
 
 export default function App() {
-  return null;
+  return (
+    <main>
+      <h1>Wishlist</h1>
+      <p>Open Wishlist from Apps in your Shopify admin.</p>
+      <a href="https://admin.shopify.com/">Open Shopify Admin</a>
+    </main>
+  );
 }

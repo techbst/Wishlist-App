@@ -16,13 +16,17 @@ export default function App() {
   return (
     <AppProvider embedded apiKey={apiKey}>
       <s-app-nav>
-        <s-link href="/app">Dashboard</s-link>
+        <s-link href="/app">Overview</s-link>
         <s-link href="/app/additional">Customization</s-link>
         <s-link href="/app/wishlist">Wishlist</s-link>
         <s-link href="/app/analytics">Analytics</s-link>
+        <s-link href="/app/customers">Customers</s-link>
         <s-link href="/app/settings">Settings</s-link>
+        <s-link href="/app/help">Help</s-link>
       </s-app-nav>
-      <Outlet />
+      <div className="wishlist-admin">
+        <Outlet />
+      </div>
     </AppProvider>
   );
 }

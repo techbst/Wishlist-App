@@ -1,11 +1,11 @@
-<div class="wlapp-page-entry">
+<div data-wlapp-client="{{ 'wishlist.js' | asset_url | escape }}" class="wlapp-page-entry">
   <a class="wlapp-button" href="{{ routes.root_url }}pages/wishlist">{{ block.settings.label }}</a>
 </div>
 {% schema %}
 {
   "name": "Wishlist page link",
   "target": "section",
-  "javascript": "wishlist.js",
+  "javascript": "wishlist-loader.js",
   "stylesheet": "wishlist.css",
   "settings": [
     { "type": "text", "id": "label", "label": "Link label", "default": "View my wishlist" }

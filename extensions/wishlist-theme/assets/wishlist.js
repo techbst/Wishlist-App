@@ -189,31 +189,49 @@
   }
 
   function placeProductControl(control, placement) {
-    control.style.setProperty('position', 'static', 'important');
-    control.style.setProperty('inset', 'auto', 'important');
-    control.style.setProperty('transform', 'none', 'important');
-    const info = document.querySelector('[data-product-info], .product__info-wrapper, .product__info-container, .product-info');
-    const form = info?.querySelector('form[action*="/cart/add"]') || document.querySelector('form[action*="/cart/add"]');
-    if (!info || !control) return;
-    const title = info.querySelector('h1, [class*="product__title"], [class*="product-title"]');
-    const price = info.querySelector('[class*="price"], .price');
-    const variants = info.querySelector('variant-selects, variant-radios, [class*="variant"], [name="id"]')?.closest('fieldset, .product-form__input, variant-selects, variant-radios');
+    const infoSelector = '[data-product-info], product-info, .product__info-wrapper, .product__info-container, .product-info';
+    const titleSelector = 'h1, [class*="product__title"], [class*="product-title"]';
+    const overlaySelector = 'sticky-add-to-cart, [data-sticky-add-to-cart], [class*="sticky-add-to-cart"], [class*="sticky-cart"], dialog, [role="dialog"]';
+    const isOverlay = (element) => {
+      if (element.closest(overlaySelector)) return true;
+      for (let parent = element; parent && parent !== document.body; parent = parent.parentElement) {
+        if (getComputedStyle(parent).position === 'fixed') return true;
+      }
+      return false;
+    };
+    const titleSection = [...document.querySelectorAll('main h1, [role="main"] h1')]
+      .find((heading) => !isOverlay(heading))?.closest('.shopify-section');
+    const info = [control.closest(infoSelector), ...document.querySelectorAll(infoSelector), titleSection]
+      .find((candidate) => candidate && !isOverlay(candidate) &&
+        (candidate.contains(control) || candidate.querySelector(titleSelector)));
+    if (!info) return;
+
+    const inProductInfo = (selector) => [...info.querySelectorAll(selector)]
+      .find((element) => !isOverlay(element));
+    // Payment terms can render a separate product form next to the price.
+    const cartFormSelector = 'form[action*="/cart/add"]:not([id*="installment"]):not(.installment)';
+    const form = inProductInfo(`${cartFormSelector}[data-type="add-to-cart-form"], ${cartFormSelector}:has([name="add"])`) ||
+      inProductInfo(cartFormSelector);
+    const cartBlock = form?.closest('product-form, buy-buttons, [data-buy-buttons]') || form;
+    const title = inProductInfo(titleSelector);
+    const price = inProductInfo('[id^="price-"], product-price, [data-product-price]') ||
+      inProductInfo('.price, .product-price, .product__price');
+    const variants = inProductInfo('variant-selects, variant-radios, [class*="variant"], [name="id"]')?.closest('fieldset, .product-form__input, variant-selects, variant-radios');
     const insertAfter = (target) => target?.parentElement?.insertBefore(control, target.nextSibling);
     if (placement === 'before-title' && title) title.parentElement.insertBefore(control, title);
     else if (placement === 'after-title') insertAfter(title);
     else if (placement === 'after-price') insertAfter(price);
     else if (placement === 'after-variants') insertAfter(variants);
-    else if (placement === 'below-cart' && form?.parentElement) insertAfter(form);
-    else if (placement === 'above-cart' && form?.parentElement) form.parentElement.insertBefore(control, form);
+    else if (placement === 'below-cart' && cartBlock?.parentElement) insertAfter(cartBlock);
+    else if (placement === 'above-cart' && cartBlock?.parentElement) cartBlock.parentElement.insertBefore(control, cartBlock);
     else if (!info.contains(control)) info.appendChild(control);
-    // A static button still sticks when its product-information parent is sticky.
-    // Only release ancestors of this control, never the site's sticky header.
-    let ancestor = control.parentElement;
-    while (ancestor && ancestor !== document.body) {
-      if (getComputedStyle(ancestor).position === 'sticky') {
+    // Keep the control in the product section's scroll flow.
+    const section = info.closest('.shopify-section') || info;
+    for (let ancestor = control.parentElement; ancestor && section.contains(ancestor); ancestor = ancestor.parentElement) {
+      if (ancestor.matches('.product__column-sticky, .product__info-container--sticky') ||
+          getComputedStyle(ancestor).position === 'sticky') {
         ancestor.classList.add('wlapp-product-normal-flow');
       }
-      ancestor = ancestor.parentElement;
     }
   }
 

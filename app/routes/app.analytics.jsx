@@ -70,17 +70,17 @@ export const loader = async ({ request }) => {
 export default function AnalyticsPage() {
   const { days, from, to, metrics, topProducts, events } = useLoaderData();
   return (
-    <s-page heading="Analytics">
-      <div className="mx-auto max-w-[1240px] px-7 py-7 pb-14 font-sans text-wishlist-ink max-md:px-4 max-md:py-6">
+    <s-page
+      heading="Analytics"
+      subheading={
+        days === 1
+          ? "Real storefront activity for today."
+          : `Real storefront activity from the last ${days} days.`
+      }
+      inlineSize="large"
+    >
+      <div className="font-sans text-wishlist-ink">
         <header className="dashboard-header">
-          <div>
-            <p className="eyebrow">WISHLIST ANALYTICS</p>
-            <h1>Understand what shoppers want</h1>
-            <p className="muted">
-              Real storefront activity from the last{" "}
-              {days === 1 ? "day" : `${days} days`}.
-            </p>
-          </div>
           <div className="header-actions">
             {[1, 7, 30, 90].map((period) => (
               <s-button
@@ -131,7 +131,14 @@ export default function AnalyticsPage() {
           wishlist additions in the selected period.
         </p>
         <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
-          <s-card class="top-products-card rounded-xl border border-wishlist-line bg-white px-6 py-6 shadow-sm">
+          <s-box
+            class="top-products-card"
+            padding="base"
+            background="base"
+            borderWidth="base"
+            borderColor="base"
+            borderRadius="base"
+          >
             <div className="card-heading">
               <div>
                 <h2>Top wishlisted products</h2>
@@ -152,8 +159,15 @@ export default function AnalyticsPage() {
                 No wishlist additions in this period.
               </p>
             )}
-          </s-card>
-          <s-card class="activity-card rounded-xl block border border-wishlist-line bg-white px-6 py-6 shadow-sm">
+          </s-box>
+          <s-box
+            class="activity-card block"
+            padding="base"
+            background="base"
+            borderWidth="base"
+            borderColor="base"
+            borderRadius="base"
+          >
             <div className="card-heading">
               <div>
                 <h2>Recent events</h2>
@@ -173,7 +187,7 @@ export default function AnalyticsPage() {
             ) : (
               <p className="empty-state">No events recorded yet.</p>
             )}
-          </s-card>
+          </s-box>
         </div>
       </div>
     </s-page>
@@ -182,13 +196,22 @@ export default function AnalyticsPage() {
 
 function Metric({ label, value }) {
   return (
-    <s-card class="metric rounded-xl border border-wishlist-line bg-white p-3 shadow-sm">
-      <span className="metric-label">{label}</span>
-      <strong>
-        {typeof value === "number" ? value.toLocaleString() : value}
-      </strong>
-      <span className="metric-change">Live activity</span>
-    </s-card>
+    <s-box
+      class="metric"
+      padding="base"
+      background="base"
+      borderWidth="base"
+      borderColor="base"
+      borderRadius="base"
+    >
+      <div className="metric-content">
+        <span className="metric-label">{label}</span>
+        <strong>
+          {typeof value === "number" ? value.toLocaleString() : value}
+        </strong>
+        <span className="metric-change">Live activity</span>
+      </div>
+    </s-box>
   );
 }
 export const headers = (headersArgs) => boundary.headers(headersArgs);

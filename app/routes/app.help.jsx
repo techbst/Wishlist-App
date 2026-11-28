@@ -8,20 +8,21 @@ export const loader = async ({ request }) => {
 
 export default function HelpPage() {
   return (
-    <s-page heading="Help">
-      <div className="mx-auto max-w-[1240px] px-7 py-7 pb-14 font-sans text-wishlist-ink max-md:px-4 max-md:py-6">
-        <header className="dashboard-header">
-          <div>
-            <p className="eyebrow">STOREFRONT SETUP</p>
-            <h1>Get Wishlist working on your theme</h1>
-            <p className="muted">
-              The app uses Shopify&apos;s Theme App Extension, so no
-              theme.liquid code changes are required.
-            </p>
-          </div>
-        </header>
+    <s-page
+      heading="Help"
+      subheading="Set up Wishlist on your theme. No theme.liquid code changes are required."
+      inlineSize="large"
+    >
+      <div className="font-sans text-wishlist-ink">
         <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
-        <s-card class="performance-card rounded-xl border border-wishlist-line bg-white px-6 py-6 shadow-sm">
+          <s-box
+            class="performance-card"
+            padding="base"
+            background="base"
+            borderWidth="base"
+            borderColor="base"
+            borderRadius="base"
+          >
             <h2>1. Enable the app embed</h2>
             <p className="muted">
               Open Online Store → Themes → Customize → App embeds. Enable
@@ -43,8 +44,15 @@ export default function HelpPage() {
               settings. Changes are read by the storefront app proxy on the next
               page load.
             </p>
-          </s-card>
-        <s-card class="quick-card rounded-xl border border-wishlist-line bg-white px-6 py-6 shadow-sm">
+            </s-box>
+            <s-box
+              class="quick-card"
+              padding="base"
+              background="base"
+              borderWidth="base"
+              borderColor="base"
+              borderRadius="base"
+            >
             <h2>When a button is missing</h2>
             <p className="muted">
               Confirm the embed is enabled, the app proxy is configured as
@@ -62,7 +70,7 @@ export default function HelpPage() {
             <s-button variant="tertiary" href="/app/additional">
               Open settings
             </s-button>
-          </s-card>
+            </s-box>
         </div>
       </div>
     </s-page>

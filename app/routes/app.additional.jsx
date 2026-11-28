@@ -201,27 +201,26 @@ export default function CustomizationPage() {
   const tabClass = (tab) =>
     `flex shrink-0 items-center gap-2 rounded-t-lg border-0 border-b-2 px-4 py-3 text-sm font-medium transition-colors ${activeTab === tab ? "active border-wishlist-orange bg-orange-50 text-wishlist-orange" : "border-transparent text-wishlist-muted hover:bg-wishlist-soft hover:text-wishlist-ink"}`;
   return (
-    <s-page heading="Customization">
-      <div className="settings-page customization-page wl-shell font-sans text-wishlist-ink">
-        <div className="settings-hero">
-          <div>
-            <p className="eyebrow">STOREFRONT CUSTOMIZATION</p>
-            <p className="settings-kicker">Product surfaces, considered.</p>
-            <p className="muted settings-intro">
-              Choose how shoppers discover, save, and return to products across
-              your storefront.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <s-button variant="secondary" href={wishlistUrl} target="_blank">
-              Open wishlist page
-            </s-button>
-            <s-button variant="tertiary" href={themeEditorUrl} target="_blank">
-              Add widget to theme
-            </s-button>
-          </div>
-        </div>
-        <s-card class="customization-workspace ">
+    <s-page
+      heading="Customization"
+      subheading="Choose how shoppers discover, save, and return to products across your storefront."
+      inlineSize="large"
+    >
+      <s-button slot="secondary-actions" variant="secondary" href={wishlistUrl} target="_blank">
+        Open wishlist page
+      </s-button>
+      <s-button slot="secondary-actions" variant="secondary" href={themeEditorUrl} target="_blank">
+        Add widget to theme
+      </s-button>
+      <div className="settings-page customization-page font-sans text-wishlist-ink">
+        <s-box
+          class="customization-workspace"
+          padding="base"
+          background="base"
+          borderWidth="base"
+          borderColor="base"
+          borderRadius="base"
+        >
           <div
             className="customization-tabs"
             role="tablist"
@@ -382,7 +381,7 @@ export default function CustomizationPage() {
               Save changes
             </s-button>
           </div>
-        </s-card>
+        </s-box>
       </div>
     </s-page>
   );
@@ -1116,7 +1115,14 @@ function EditorCard({ title, description, reset, children }) {
         <h2>{title}</h2>
         <p className="muted">{description}</p>
       </div>
-      <s-card class="editor-card block overflow-hidden rounded-xl border border-wishlist-line bg-white p-0 shadow-sm">
+      <s-box
+        class="editor-card block overflow-hidden"
+        padding="none"
+        background="base"
+        borderWidth="base"
+        borderColor="base"
+        borderRadius="base"
+      >
         <div className="editor-card-inner space-y-1 px-6 py-6">
           <div className="editor-card-heading flex min-h-2.5 justify-end pt-2">
             {reset && (
@@ -1127,7 +1133,7 @@ function EditorCard({ title, description, reset, children }) {
           </div>
           {children}
         </div>
-      </s-card>
+      </s-box>
     </div>
   );
 }

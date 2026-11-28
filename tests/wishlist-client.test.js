@@ -5,21 +5,59 @@ import vm from 'node:vm';
 
 const source = readFileSync(new URL('../extensions/wishlist-theme/assets/wishlist.js', import.meta.url), 'utf8');
 const item = (productId, variantId) => ({ productId, variantId, productTitle: `Product ${productId}` });
-function client() {
+function client(documentOverrides = {}) {
   const stored = new Map();
   const requests = [];
   let ok = true;
   let cartOk = true;
   const storage = { getItem: (key) => stored.get(key) || null, setItem: (key, value) => stored.set(key, value) };
   const window = { Shopify: { shop: 'one.myshopify.com' } };
-  const document = { readyState: 'loading', addEventListener() {}, dispatchEvent() {}, querySelectorAll: () => [] };
-  const context = vm.createContext({ window, document, location: { hostname: 'one.example' }, localStorage: storage, sessionStorage: storage, crypto: { randomUUID: () => 'session' }, CustomEvent: class {}, fetch: async (url, options) => {
+  const document = { readyState: 'loading', addEventListener() {}, dispatchEvent() {}, querySelectorAll: () => [], ...documentOverrides };
+  const context = vm.createContext({ window, document, getComputedStyle: (element) => ({ position: element.position }), location: { hostname: 'one.example' }, localStorage: storage, sessionStorage: storage, crypto: { randomUUID: () => 'session' }, CustomEvent: class {}, fetch: async (url, options) => {
     requests.push({ url, payload: options?.body && JSON.parse(options.body) });
     return { ok: url.endsWith('cart/add.js') ? cartOk : ok, json: async () => ({ description: 'Sold out', item_count: 1 }) };
   } });
-  vm.runInContext(source.replace('  if (document.readyState', '  window.client = { mergeServerItems, readSaved, writeSaved, getVariantId, removeSavedItem, addSavedItemToCart, setConfig: (config) => { activeConfig = config; } };\n  if (document.readyState'), context);
+  vm.runInContext(source.replace('  if (document.readyState', '  window.client = { placeProductControl, mergeServerItems, readSaved, writeSaved, getVariantId, removeSavedItem, addSavedItemToCart, setConfig: (config) => { activeConfig = config; } };\n  if (document.readyState'), context);
   return { ...window.client, storage, requests, fail: () => { ok = false; }, failCart: () => { cartOk = false; } };
 }
+
+test('product wishlist sits outside the purchase wrapper and skips sticky and installment forms', () => {
+  const body = {};
+  const classes = new Set();
+  const control = { closest: () => null };
+  const info = {
+    position: 'sticky',
+    parentElement: body,
+    closest: () => null,
+    contains: (element) => element === info,
+    matches: () => false,
+    classList: classes,
+    insertBefore(element, anchor) {
+      assert.equal(anchor, purchaseBlock);
+      element.parentElement = this;
+    },
+    querySelector: () => title,
+    querySelectorAll(selector) {
+      if (!selector.startsWith('form')) return [];
+      return selector.includes('data-type') ? [stickyForm, mainForm] : [installmentForm, stickyForm, mainForm];
+    },
+  };
+  const title = {};
+  const installmentForm = { closest: () => null, parentElement: info };
+  const stickyForm = { closest: () => ({}), parentElement: info };
+  const purchaseBlock = { closest: () => null, parentElement: info };
+  const mainForm = {
+    closest: (selector) => selector.startsWith('product-form') ? purchaseBlock : null,
+    parentElement: purchaseBlock,
+  };
+  const c = client({
+    body,
+    querySelectorAll: (selector) => selector.startsWith('main') ? [] : [info],
+  });
+  c.placeProductControl(control, 'above-cart');
+  assert.equal(control.parentElement, info);
+  assert.ok(classes.has('wlapp-product-normal-flow'));
+});
 
 test('cards use their own variant, never the main product form variant', () => {
   const c = client();

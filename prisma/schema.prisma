@@ -159,3 +159,13 @@ model WebhookReceipt {
   @@index([shop, receivedAt])
   @@index([shop, topic])
 }
+
+model CustomerDataRequest {
+  shop        String
+  requestId   String
+  customerId  String
+  receivedAt  DateTime @default(now())
+
+  @@id([shop, requestId])
+  @@index([shop, customerId])
+}

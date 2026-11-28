@@ -1,9 +1,8 @@
 import { authenticate } from "../shopify.server";
-import { claimWebhook } from "../services/webhook.server";
+import { recordCustomerDataRequest } from "../services/privacy.server";
 
 export const action = async ({ request }) => {
-  const { shop, payload, topic } = await authenticate.webhook(request);
-  if (!(await claimWebhook(request, shop, topic || "customers/data_request"))) return new Response();
-  console.info("Received customer data request", { shop, customerId: payload.customer?.id, requestId: payload.data_request?.id });
+  const { shop, payload } = await authenticate.webhook(request);
+  await recordCustomerDataRequest(shop, payload);
   return new Response();
 };
