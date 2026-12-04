@@ -7,6 +7,13 @@ export const loader = async ({ request }) => {
     throw redirect(`/app?${url.searchParams.toString()}`);
   }
 
+  const apiKey = process.env.SHOPIFY_API_KEY;
+  if (apiKey) {
+    throw redirect(
+      `https://admin.shopify.com/store/wishlist-by-bst/apps/${apiKey}`,
+    );
+  }
+
   return null;
 };
 
