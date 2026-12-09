@@ -6,10 +6,28 @@ import {
 } from "@shopify/shopify-app-react-router/server";
 import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
 import prisma from "./db.server";
+import { ensureWishlistPage } from "./services/wishlist-page.server";
+
+const requiredScopes = [
+  "read_products",
+  "write_app_proxy",
+  "read_online_store_pages",
+  "write_online_store_pages",
+];
+const scopes = [
+  ...new Set([
+    ...requiredScopes,
+    ...(process.env.SCOPES || "")
+      .split(",")
+      .map((scope) => scope.trim())
+      .filter(Boolean),
+  ]),
+];
 
 const shopify = shopifyApp({
   apiKey: process.env.SHOPIFY_API_KEY,
   apiSecretKey: process.env.SHOPIFY_API_SECRET || "",
+  scopes,
   apiVersion: ApiVersion.July26,
   appUrl: process.env.SHOPIFY_APP_URL || "",
   authPathPrefix: "/auth",
@@ -19,12 +37,20 @@ const shopify = shopifyApp({
     expiringOfflineAccessTokens: true,
   },
   hooks: {
-    afterAuth: async ({ session }) => {
+    afterAuth: async ({ session, admin }) => {
       await prisma.shop.upsert({
         where: { shopDomain: session.shop },
         create: { shopDomain: session.shop },
         update: {},
       });
+      try {
+        await ensureWishlistPage(admin);
+      } catch (error) {
+        console.error(
+          `Could not create the Wishlist page for ${session.shop}:`,
+          error,
+        );
+      }
     },
   },
   ...(process.env.SHOP_CUSTOM_DOMAIN

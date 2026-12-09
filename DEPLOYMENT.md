@@ -10,7 +10,7 @@ Keep these existing production variables configured:
 - `SHOPIFY_API_KEY`
 - `SHOPIFY_API_SECRET`
 - `SHOPIFY_APP_URL=https://wishlist-app-eight-lovat.vercel.app`
-- `SCOPES=read_orders,read_products,write_app_proxy`
+- `SCOPES=read_orders,read_products,write_app_proxy,read_online_store_pages,write_online_store_pages`
 
 Deploy this source after connecting the database. `vercel.json` runs
 `npm run vercel-build`, which prepares the PostgreSQL schema, applies migrations,

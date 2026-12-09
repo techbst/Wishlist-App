@@ -32,11 +32,12 @@ export default function HelpPage() {
             <p className="muted">
               Use the Wishlist button block on product templates, Wishlist page
               link or count in the header, and Floating wishlist link only if
-              you want an additional entry point. For the actual page link,
-              add the “Wishlist page link” block to your header or navigation
-              section. To show your store header and footer, create an Online
-              Store page with the handle <code>wishlist</code> and add the
-              “Wishlist page content” block to its template.
+              you want an additional entry point. The app creates a published
+              Wishlist page at <code>/pages/wishlist</code> during installation.
+              Add the Wishlist page link block to your header or navigation.
+              Existing pages with custom content are preserved; add the Wishlist
+              page content block to those page templates to display saved
+              products.
             </p>
             <h2 className="help-heading">3. Configure the app</h2>
             <p className="muted">
@@ -44,15 +45,15 @@ export default function HelpPage() {
               settings. Changes are read by the storefront app proxy on the next
               page load.
             </p>
-            </s-box>
-            <s-box
-              class="quick-card"
-              padding="base"
-              background="base"
-              borderWidth="base"
-              borderColor="base"
-              borderRadius="base"
-            >
+          </s-box>
+          <s-box
+            class="quick-card"
+            padding="base"
+            background="base"
+            borderWidth="base"
+            borderColor="base"
+            borderRadius="base"
+          >
             <h2>When a button is missing</h2>
             <p className="muted">
               Confirm the embed is enabled, the app proxy is configured as
@@ -70,7 +71,7 @@ export default function HelpPage() {
             <s-button variant="tertiary" href="/app/additional">
               Open settings
             </s-button>
-            </s-box>
+          </s-box>
         </div>
       </div>
     </s-page>
