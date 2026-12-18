@@ -87,7 +87,7 @@
 .wlapp-storefront-page .wlapp-page-title { margin: 0; color: rgb(var(--color-foreground, 32, 34, 35)); font-family: var(--font-heading-family, var(--font-body-family, inherit)); font-size: clamp(2.65rem, 5vw, 4.5rem); font-style: var(--font-heading-style, normal); font-weight: var(--font-heading-weight, 500); letter-spacing: -.035em; line-height: 1.08; }
 .wlapp-storefront-page .wlapp-page-summary { margin: 12px 0 0; color: rgba(var(--color-foreground, 32, 34, 35), .68); font: inherit; font-size: 1.08rem; }
 .wlapp-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.wlapp-page-action { display: inline-flex; min-height: 46px; box-sizing: border-box; align-items: center; justify-content: center; text-decoration: none; }
+.wlapp-page-action { text-decoration: none; }
 .wlapp-page-action:focus-visible, .wlapp-themed-item__actions button:focus-visible { outline: 3px solid color-mix(in srgb, var(--wlapp-page-accent) 36%, transparent); outline-offset: 3px; }
 .wlapp-page-action:disabled { opacity: .58; cursor: wait; }
 .wlapp-page-status:empty { display: none; }
@@ -102,7 +102,6 @@
 .wlapp-storefront-page .wlapp-themed-item__body p { margin: 8px 0 0; color: rgba(var(--color-foreground, 32, 34, 35), .76); font-size: 1rem; }
 .wlapp-storefront-page .wlapp-themed-item__body .wlapp-item-price { margin-top: 12px; color: rgb(var(--color-foreground, 32, 34, 35)); font-size: 1.2rem; font-weight: 700; }
 .wlapp-storefront-page .wlapp-themed-item__actions { gap: 8px; margin-top: 16px; }
-.wlapp-storefront-page .wlapp-themed-item__actions button.button { min-height: 46px; font: inherit; font-size: 1rem; }
 @media (max-width: 749px) {
   .wlapp-page-shell { padding: 30px 18px 48px; }
   .wlapp-storefront-page .wlapp-themed-page__header { align-items: stretch; flex-direction: column; gap: 20px; margin-bottom: 20px; padding-bottom: 20px; }
