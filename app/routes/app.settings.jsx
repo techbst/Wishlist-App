@@ -7,7 +7,7 @@ export const loader = async ({ request }) => {
   const shopDomain = session.shop;
   const storeHandle = shopDomain.replace(/\.myshopify\.com$/i, "");
   return {
-    wishlistUrl: `https://${shopDomain}/pages/wishlist`,
+    wishlistUrl: `https://${shopDomain}/apps/wishlist?format=page`,
     themeEditorUrl: `https://admin.shopify.com/store/${encodeURIComponent(storeHandle)}/themes/current/editor?context=apps`,
   };
 };

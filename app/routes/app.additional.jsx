@@ -45,7 +45,7 @@ export const loader = async ({ request }) => {
   });
   const storeHandle = session.shop.replace(/\.myshopify\.com$/i, "");
   return {
-    wishlistUrl: `https://${session.shop}/pages/wishlist`,
+    wishlistUrl: `https://${session.shop}/apps/wishlist?format=page`,
     themeEditorUrl: `https://admin.shopify.com/store/${encodeURIComponent(storeHandle)}/themes/current/editor?context=apps`,
     settings: record
       ? { ...record, customization: mergeCustomization(record.customization) }
@@ -990,7 +990,7 @@ function GeneralSettings({ value, update, reset }) {
         />
         {field(
           "Wishlist page path",
-          "Internal storefront path used by the header icon, for example /pages/wishlist.",
+          "Internal storefront path used by the header icon, for example /apps/wishlist?format=page.",
           <Input
             value={value.wishlistPagePath}
             onChange={(event) =>

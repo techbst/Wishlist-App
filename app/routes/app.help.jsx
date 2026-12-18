@@ -23,21 +23,22 @@ export default function HelpPage() {
             borderColor="base"
             borderRadius="base"
           >
-            <h2>1. Enable the app embed</h2>
+            <h2>1. Optional: enable the app embed</h2>
             <p className="muted">
               Open Online Store → Themes → Customize → App embeds. Enable
-              Wishlist and click Save. This loads the global wishlist script.
+              Wishlist and click Save to enable automatic product-card buttons
+              and header links. The wishlist page itself works without adding
+              a page widget or theme block.
             </p>
             <h2 className="help-heading">2. Add storefront blocks</h2>
             <p className="muted">
               Use the Wishlist button block on product templates, Wishlist page
               link or count in the header, and Floating wishlist link only if
               you want an additional entry point. The app creates a published
-              Wishlist page at <code>/pages/wishlist</code> during installation.
-              Add the Wishlist page link block to your header or navigation.
-              Existing pages with custom content are preserved; add the Wishlist
-              page content block to those page templates to display saved
-              products.
+              Wishlist page during installation. Storefront links open the
+              automatic page at <code>/apps/wishlist?format=page</code>, which
+              loads its own script and styles and displays saved products. No
+              page widget is required.
             </p>
             <h2 className="help-heading">3. Configure the app</h2>
             <p className="muted">

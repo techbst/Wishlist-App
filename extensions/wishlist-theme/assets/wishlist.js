@@ -294,8 +294,15 @@
 
   function addHeaderLinkToContainer(header, general) {
     let link = header.querySelector('[data-wlapp-header-link], .wlapp-header-link');
-    const pagePath = String(general.wishlistPagePath || '/pages/wishlist').trim();
-    const safePath = `/${pagePath.replace(/^\/+/, '').replace(/[?#].*$/, '')}`;
+    let pagePath = String(general.wishlistPagePath || '/apps/wishlist?format=page').trim();
+    // Older settings used a Shopify page whose client script depended on the
+    // merchant enabling the app embed. The app proxy page loads its own client.
+    if (pagePath === '/pages/wishlist') pagePath = '/apps/wishlist?format=page';
+    let safePath = '/apps/wishlist?format=page';
+    try {
+      const destination = new URL(pagePath, location.origin);
+      if (destination.origin === location.origin) safePath = `${destination.pathname}${destination.search}`;
+    } catch { /* Keep the working app-proxy destination. */ }
     if (!link) {
       link = document.createElement('a');
       link.className = 'wlapp-header-link header__icon header__icon--wishlist link focus-inset';

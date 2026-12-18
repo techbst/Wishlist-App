@@ -75,7 +75,7 @@ export const customizationDefaults = {
     mergeGuestWishlists: true,
     keepAfterCart: true,
     showWishlistLink: false,
-    wishlistPagePath: "/pages/wishlist",
+    wishlistPagePath: "/apps/wishlist?format=page",
     headerIcon: "",
     headerIconPosition: "end",
     headerIconStrokeWidth: "1.8",
@@ -298,7 +298,7 @@ export function WishlistPagePreview({ settings }) {
         <span />
         <span />
         <span />
-        <small>your-store.myshopify.com/pages/wishlist</small>
+        <small>your-store.myshopify.com/apps/wishlist?format=page</small>
       </div>
       <div
         className="preview-page-heading"

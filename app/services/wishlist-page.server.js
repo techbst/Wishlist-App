@@ -26,6 +26,7 @@ const WISHLIST_PAGE_UPDATE = `#graphql
 
 const wishlistPageContent = `
   <section class="wlapp-themed-page" data-wishlist-page>
+    <a class="wlapp-page-fallback" href="/apps/wishlist?format=page">Open your wishlist</a>
     <header class="wlapp-themed-page__header">
       <div>
         <p class="wlapp-themed-page__eyebrow">SAVED FOR LATER</p>
