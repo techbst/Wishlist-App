@@ -89,9 +89,9 @@ function wishlistPageResponse(_config, request, liquid) {
             <p class="wlapp-page-summary" data-wlapp-page-summary role="status">Loading your saved items…</p>
           </div>
           <nav class="wlapp-page-actions" aria-label="Wishlist actions">
-            <button class="wlapp-page-action" type="button" data-wlapp-share>Share wishlist</button>
-            <button class="wlapp-page-action wlapp-page-action--quiet" type="button" data-wlapp-clear>Clear wishlist</button>
-            <a class="wlapp-page-action wlapp-page-action--primary" data-wlapp-continue href="/">Continue shopping</a>
+            <button class="button button--secondary wlapp-page-action" type="button" data-wlapp-share>Share wishlist</button>
+            <button class="button button--secondary wlapp-page-action" type="button" data-wlapp-clear>Clear wishlist</button>
+            <a class="button button--primary wlapp-page-action" data-wlapp-continue href="/">Continue shopping</a>
           </nav>
         </header>
         <p class="wlapp-page-status" role="status" data-wlapp-page-status></p>
