@@ -60,14 +60,36 @@ export async function clearCustomerWishlist(shopDomain, customerId) {
 export async function createWishlistShare(shopDomain, customerId, expiresAt) {
   const wishlist = await getCustomerWishlist(shopDomain, customerId);
   if (!wishlist) return null;
-  const defaultExpiry = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-  const requestedExpiry = expiresAt instanceof Date && !Number.isNaN(expiresAt.getTime()) && expiresAt > new Date() ? expiresAt : defaultExpiry;
-  const maximumExpiry = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
-  const safeExpiry = requestedExpiry > maximumExpiry ? maximumExpiry : requestedExpiry;
   return db.wishlistShare.create({
-    data: { wishlistId: wishlist.id, token: randomBytes(24).toString("base64url"), expiresAt: safeExpiry },
+    data: {
+      wishlistId: wishlist.id,
+      shopDomain,
+      token: randomBytes(24).toString("base64url"),
+      expiresAt: getShareExpiry(expiresAt),
+    },
     include: { wishlist: { include: { items: true } } },
   });
+}
+
+export async function createGuestWishlistShare(shopDomain, items, expiresAt) {
+  return db.wishlistShare.create({
+    data: {
+      shopDomain,
+      itemsJson: JSON.stringify(items),
+      token: randomBytes(24).toString("base64url"),
+      expiresAt: getShareExpiry(expiresAt),
+    },
+  });
+}
+
+function getShareExpiry(expiresAt) {
+  const now = new Date();
+  const defaultExpiry = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  const requestedExpiry = expiresAt instanceof Date && !Number.isNaN(expiresAt.getTime()) && expiresAt > now
+    ? expiresAt
+    : defaultExpiry;
+  const maximumExpiry = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000);
+  return requestedExpiry > maximumExpiry ? maximumExpiry : requestedExpiry;
 }
 
 export async function recordAnalytics(shopDomain, event) {

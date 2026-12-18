@@ -1,6 +1,6 @@
 import { authenticate } from "../shopify.server";
 import db from "../db.server";
-import { addCustomerItem, canonicalItem, clearCustomerWishlist, createWishlistShare, getCustomerWishlist, getLoggedInCustomerId, getProxyShop, recordAnalytics, removeCustomerItem } from "../services/wishlist.server";
+import { addCustomerItem, canonicalItem, clearCustomerWishlist, createGuestWishlistShare, createWishlistShare, getCustomerWishlist, getLoggedInCustomerId, getProxyShop, recordAnalytics, removeCustomerItem } from "../services/wishlist.server";
 
 const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 const defaults = { enabled: true, buttonLabel: "Save to wishlist", accentColor: "#FF5C01", textColor: "#202223", iconColor: "#FF5C01", toastMessage: "Added to your wishlist", productButtonDisplay: "both", zIndex: 20, showOnProductPages: true, showOnCollectionPages: true, guestWishlists: true, customerWishlists: true, showOnProductCards: true, iconStyle: "heart", cardStyle: "floating", productButtonPosition: "product-info", showWishlistLink: false, wishlistSharing: true, pageHeading: "My wishlist", emptyMessage: "Your wishlist is empty.", keepInWishlistAfterCart: true, customization: "{}" };
@@ -47,8 +47,23 @@ export const action = async ({ request }) => {
   }
   if (actionName === "remove" && customerId) await removeCustomerItem(shop, customerId, item.variantKey);
   if (actionName === "clear" && customerId) await clearCustomerWishlist(shop, customerId);
-  if (actionName === "share" && customerId) {
-    const share = await createWishlistShare(shop, customerId, payload.expiresAt ? new Date(payload.expiresAt) : null);
+  if (actionName === "share") {
+    let share;
+    if (customerId) {
+      share = await createWishlistShare(shop, customerId, payload.expiresAt ? new Date(payload.expiresAt) : null);
+    } else {
+      if (!Array.isArray(payload.items) || payload.items.length < 1 || payload.items.length > 100) {
+        return json({ error: "Save between 1 and 100 items before sharing." }, 400);
+      }
+      if (payload.items.some((shareItem) => !shareItem || typeof shareItem !== "object" || Array.isArray(shareItem))) {
+        return json({ error: "Wishlist contains an invalid product." }, 400);
+      }
+      const items = payload.items.map((shareItem) => canonicalItem(shareItem));
+      if (items.some((shareItem) => !shareItem)) return json({ error: "Wishlist contains an invalid product." }, 400);
+      if (JSON.stringify(items).length > 256_000) return json({ error: "Wishlist is too large to share." }, 413);
+      share = await createGuestWishlistShare(shop, items, payload.expiresAt ? new Date(payload.expiresAt) : null);
+    }
+    if (!share) return json({ error: "Save a product before sharing your wishlist." }, 400);
     await recordAnalytics(shop, { eventType: "wishlist_share", customerId, sessionId: payload.sessionKey });
     return json({ ok: true, shareToken: share?.token || null });
   }
@@ -89,11 +104,15 @@ function wishlistPageResponse(_config, request, liquid) {
             <p class="wlapp-page-summary" data-wlapp-page-summary role="status">Loading your saved items…</p>
           </div>
           <nav class="wlapp-page-actions" aria-label="Wishlist actions">
-            <button class="button button--secondary wlapp-page-action" type="button" data-wlapp-share>Share wishlist</button>
+            <button class="button button--secondary wlapp-page-action" type="button" data-wlapp-share aria-expanded="false" aria-controls="wlapp-share-panel">Share wishlist</button>
             <button class="button button--secondary wlapp-page-action" type="button" data-wlapp-clear>Clear wishlist</button>
             <a class="button button--primary wlapp-page-action" data-wlapp-continue href="/">Continue shopping</a>
           </nav>
         </header>
+        <div class="wlapp-share-panel" id="wlapp-share-panel" data-wlapp-share-panel hidden>
+          <p>Share this wishlist</p>
+          <div class="wlapp-share-options" data-wlapp-share-options></div>
+        </div>
         <p class="wlapp-page-status" role="status" data-wlapp-page-status></p>
         <div class="wlapp-themed-grid" data-wlapp-page-grid></div>
         <noscript><p>Please enable JavaScript to view your wishlist.</p></noscript>

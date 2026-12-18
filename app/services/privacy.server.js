@@ -49,6 +49,7 @@ export async function redactCustomerData(shop, customerId) {
 
 export async function redactShopData(shop) {
   await db.$transaction([
+    db.wishlistShare.deleteMany({ where: { shopDomain: shop } }),
     db.shop.deleteMany({ where: { shopDomain: shop } }),
     db.session.deleteMany({ where: { shop } }),
     db.wishlistEvent.deleteMany({ where: { shop } }),

@@ -81,13 +81,16 @@ model WishlistItem {
 
 model WishlistShare {
   id         String           @id @default(cuid())
-  wishlistId String
+  wishlistId String?
+  shopDomain String
   token      String           @unique
+  itemsJson  String?
   expiresAt  DateTime?
   createdAt  DateTime         @default(now())
-  wishlist   CustomerWishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  wishlist   CustomerWishlist? @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
 
   @@index([wishlistId, createdAt])
+  @@index([shopDomain, createdAt])
 }
 
 model AnalyticsEvent {

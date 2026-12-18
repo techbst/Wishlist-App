@@ -397,6 +397,61 @@
     } finally { activeMutations--; }
   }
 
+  function populateShareOptions(root, shareUrl) {
+    const panel = root.querySelector('[data-wlapp-share-panel]');
+    const options = root.querySelector('[data-wlapp-share-options]');
+    if (!panel || !options) return;
+    const message = 'Check out my wishlist';
+    const encodedUrl = encodeURIComponent(shareUrl);
+    const encodedMessage = encodeURIComponent(message);
+    const link = (label, href) => {
+      const option = document.createElement('a');
+      option.className = 'button button--secondary';
+      option.textContent = label;
+      option.href = href;
+      option.target = '_blank';
+      option.rel = 'noopener noreferrer';
+      options.appendChild(option);
+    };
+    options.replaceChildren();
+    if (typeof navigator.share === 'function') {
+      const nativeShare = document.createElement('button');
+      nativeShare.type = 'button';
+      nativeShare.className = 'button button--primary';
+      nativeShare.textContent = 'More apps';
+      nativeShare.addEventListener('click', async () => {
+        try { await navigator.share({ title: 'My wishlist', text: message, url: shareUrl }); }
+        catch (error) { if (error.name !== 'AbortError') showToast('Choose a platform below to share your link.'); }
+      });
+      options.appendChild(nativeShare);
+    }
+    link('WhatsApp', `https://wa.me/?text=${encodeURIComponent(`${message} ${shareUrl}`)}`);
+    link('Facebook', `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`);
+    link('Telegram', `https://t.me/share/url?url=${encodedUrl}&text=${encodedMessage}`);
+    const email = document.createElement('a');
+    email.className = 'button button--secondary';
+    email.textContent = 'Email';
+    email.href = `mailto:?subject=My%20wishlist&body=${encodedMessage}%20${encodedUrl}`;
+    options.appendChild(email);
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'button button--secondary';
+    copy.textContent = 'Copy link';
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        const status = root.querySelector('[data-wlapp-page-status]');
+        if (status) status.textContent = 'Wishlist link copied.';
+      } catch {
+        const status = root.querySelector('[data-wlapp-page-status]');
+        if (status) status.textContent = shareUrl;
+      }
+    });
+    options.appendChild(copy);
+    panel.hidden = false;
+    root.querySelector('[data-wlapp-share]')?.setAttribute('aria-expanded', 'true');
+  }
+
   function setupThemedWishlistPage(root) {
     if (!root || root.dataset.wlappPageReady === 'true') return;
     const grid = root.querySelector('[data-wlapp-page-grid]');
@@ -470,12 +525,22 @@
     share?.addEventListener('click', async () => {
       share.disabled = true;
       try {
-        const response = await send({ action: 'share' });
+        const response = await send({ action: 'share', items: Object.values(readSaved()) });
         const body = await response.json();
-        if (!response.ok || !body.shareToken) throw new Error('Sign in to share your wishlist.');
+        if (!response.ok || !body.shareToken) throw new Error(body.error || 'Could not create a wishlist share link.');
         const url = `${location.origin}${rootPath()}apps/wishlist/share/${encodeURIComponent(body.shareToken)}`;
-        try { await navigator.clipboard.writeText(url); if (pageStatus) pageStatus.textContent = 'Wishlist link copied'; }
-        catch { if (pageStatus) pageStatus.textContent = `Share this link: ${url}`; }
+        populateShareOptions(root, url);
+        if (typeof navigator.share === 'function') {
+          try {
+            await navigator.share({ title: 'My wishlist', text: 'Check out my wishlist', url });
+            if (pageStatus) pageStatus.textContent = 'Wishlist shared.';
+          } catch (error) {
+            if (error.name !== 'AbortError' && pageStatus) pageStatus.textContent = 'Choose a platform below to share your link.';
+          }
+        } else {
+          try { await navigator.clipboard.writeText(url); if (pageStatus) pageStatus.textContent = 'Wishlist link copied. Choose a platform to share it.'; }
+          catch { if (pageStatus) pageStatus.textContent = 'Choose a platform below to share your link.'; }
+        }
       } catch (error) { if (pageStatus) pageStatus.textContent = error.message; }
       finally { share.disabled = false; }
     });

@@ -91,6 +91,11 @@
 .wlapp-page-action { text-decoration: none; }
 .wlapp-page-action:focus-visible, .wlapp-themed-item__actions button:focus-visible { outline: 3px solid color-mix(in srgb, var(--wlapp-page-accent) 36%, transparent); outline-offset: 3px; }
 .wlapp-page-action:disabled { opacity: .58; cursor: wait; }
+.wlapp-share-panel { margin: -8px 0 24px auto; padding: 18px; border: 1px solid rgba(var(--color-foreground, 32, 34, 35), .14); border-radius: var(--card-corner-radius, 12px); background: rgb(var(--color-background, 255, 255, 255)); }
+.wlapp-share-panel[hidden] { display: none; }
+.wlapp-share-panel > p { margin: 0 0 12px; font-size: 1rem; font-weight: 600; }
+.wlapp-share-options { display: flex; flex-wrap: wrap; gap: 9px; }
+.wlapp-share-options .button { text-decoration: none; }
 .wlapp-page-status:empty { display: none; }
 .wlapp-storefront-page .wlapp-themed-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 238px), 1fr)); gap: clamp(14px, 2vw, 24px); }
 .wlapp-storefront-page .wlapp-themed-item { overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none; }

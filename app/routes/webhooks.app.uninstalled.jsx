@@ -13,6 +13,7 @@ export const action = async ({ request }) => {
   if (session) {
     await db.session.deleteMany({ where: { shop } });
   }
+  await db.wishlistShare.deleteMany({ where: { shopDomain: shop } });
   await db.shop.deleteMany({ where: { shopDomain: shop } });
   await db.wishlistEvent.deleteMany({ where: { shop } });
 
