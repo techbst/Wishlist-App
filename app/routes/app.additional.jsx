@@ -416,6 +416,12 @@ function ProductCardSettings({ value, update, reset }) {
           enabled={value.enabled}
           onChange={() => update("enabled", !value.enabled)}
         />
+        <Setting
+          title="Use store button style"
+          description="Apply your theme's standard secondary button style to the wishlist action."
+          enabled={value.matchThemeButton}
+          onChange={() => update("matchThemeButton", !value.matchThemeButton)}
+        />
         {field(
           "Style",
           "Choose the most natural presentation for your theme.",
@@ -606,6 +612,12 @@ function ProductPageSettings({ value, update, reset }) {
           description="Display the wishlist action on product detail pages."
           enabled={value.enabled}
           onChange={() => update("enabled", !value.enabled)}
+        />
+        <Setting
+          title="Use store button style"
+          description="Use the same button classes and appearance as your theme's product actions."
+          enabled={value.matchThemeButton}
+          onChange={() => update("matchThemeButton", !value.matchThemeButton)}
         />
         {field(
           "Placement",

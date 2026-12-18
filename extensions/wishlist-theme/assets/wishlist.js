@@ -56,12 +56,18 @@
     const icon=icons[root.dataset.iconStyle]||icons.heart;
     const iconNode=button.querySelector('[data-wishlist-icon]');
     const labelNode=button.querySelector('[data-wishlist-label]');
+    const matchThemeButton = root.dataset.matchThemeButton === 'true';
     button.classList.add(`wlapp-display-${root.dataset.display || 'both'}`);
+    if (matchThemeButton) button.classList.add('wlapp-theme-button', 'button', 'button--secondary');
     const render=(saved, loading=false) => {
       button.disabled = loading;
       button.setAttribute('aria-busy', String(loading));
       button.classList.toggle('wlapp-saved', saved);
       button.classList.toggle('wlapp-loading', loading);
+      if (matchThemeButton) {
+        button.classList.toggle('button--primary', saved);
+        button.classList.toggle('button--secondary', !saved);
+      }
       button.setAttribute('aria-pressed', String(saved));
       button.setAttribute('aria-label', saved ? 'Remove from wishlist' : label);
       if (iconNode) iconNode.innerHTML = saved ? icon[1] : icon[0];
@@ -113,6 +119,7 @@
     root.dataset.productTitle=product.title||'';
     root.dataset.productImage=product.featured_image||'',root.dataset.available=product.available
     root.dataset.iconStyle=cardConfig.icon||config.iconStyle||'heart';
+    root.dataset.matchThemeButton=cardConfig.matchThemeButton===true?'true':'false';
     root.dataset.cardStyle=cardConfig.style||config.cardStyle||'floating';
     root.dataset.position=cardConfig.position||'top-right'; root.dataset.size=cardConfig.size||'medium';
     root.dataset.background=cardConfig.background||'#FFFFFF';
@@ -176,6 +183,7 @@
     if (!embed.dataset.productId || document.querySelector('[data-wishlist-product-button]')) return;
     embed.dataset.wlappProductButton = 'true';
     embed.dataset.iconStyle = pageConfig.icon || config.iconStyle || 'heart';
+    embed.dataset.matchThemeButton = pageConfig.matchThemeButton === true ? 'true' : 'false';
     embed.dataset.cardStyle = 'minimal';
     embed.dataset.border = pageConfig.showBorder === false ? 'none' : 'visible';
     embed.dataset.label=pageConfig.label||config.buttonLabel||'Save to wishlist';
@@ -506,6 +514,7 @@
           root.dataset.iconColor = values.iconColor || config.iconColor || config.accentColor || '#FF5C01';
           root.dataset.color = values.accentColor || values.iconColor || config.accentColor || '#FF5C01';
           root.dataset.display = values.display || config.productButtonDisplay || 'both';
+          root.dataset.matchThemeButton = values.matchThemeButton === true ? 'true' : 'false';
           root.dataset.toast = config.toastMessage || '';
           root.dataset.zIndex = config.zIndex || '20';
           if (isProductPage) {

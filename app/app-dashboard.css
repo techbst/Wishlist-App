@@ -190,6 +190,9 @@
   .preview-wishlist-button.preview-no-border {
     @apply border-0;
   }
+  .preview-wishlist-button.preview-theme-button {
+    @apply min-h-[44px] rounded-md border border-[#202223] bg-[#202223] px-5 py-3 font-semibold text-white;
+  }
   .preview-display-icon > span:last-child {
     @apply hidden;
   }

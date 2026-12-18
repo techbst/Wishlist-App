@@ -7,6 +7,7 @@ const ORANGE = "#FF5C01";
 export const customizationDefaults = {
   productCard: {
     enabled: true,
+    matchThemeButton: false,
     display: "both",
     icon: "heart",
     label: "Save to wishlist",
@@ -29,6 +30,7 @@ export const customizationDefaults = {
   },
   productPage: {
     enabled: true,
+    matchThemeButton: true,
     addedLabel: "Saved to wishlist",
     background: "#FFFFFF",
     placement: "above-cart",
@@ -143,11 +145,12 @@ function PreviewButton({
   borderColor,
   radius,
   fullWidth = false,
+  matchThemeButton = false,
 }) {
   return (
     <div
-      className={`preview-wishlist-button preview-display-${display} ${showBorder ? "" : "preview-no-border"}`}
-      style={{
+      className={`preview-wishlist-button preview-display-${display} ${showBorder ? "" : "preview-no-border"} ${matchThemeButton ? "preview-theme-button" : ""}`}
+      style={matchThemeButton ? { width: fullWidth ? "100%" : undefined, boxSizing: "border-box" } : {
         "--preview-icon": color,
         "--preview-text": textColor,
         "--preview-background": background,
@@ -197,6 +200,7 @@ export function ProductCardPreview({ settings }) {
             color={settings.iconColor}
             textColor={settings.textColor}
             background={settings.background}
+            matchThemeButton={settings.matchThemeButton}
           />
         </div>
         <div className="preview-product-image">
@@ -245,6 +249,7 @@ export function ProductPagePreview({ settings }) {
         radius={radius}
         fullWidth={settings.width === "full"}
         showBorder={settings.showBorder}
+        matchThemeButton={settings.matchThemeButton}
       />
     </div>
   );
