@@ -399,6 +399,9 @@
     root.style.setProperty('--wlapp-page-accent', pageConfig.accentColor || activeConfig.accentColor || '#FF5C01');
     root.style.setProperty('--wlapp-page-text', pageConfig.textColor || activeConfig.textColor || '#202223');
     root.dataset.cardRadius = pageConfig.cardRadius || 'medium';
+    const heading = root.querySelector('[data-wlapp-page-heading]');
+    if (heading) heading.textContent = pageConfig.title || activeConfig.pageHeading || 'My wishlist';
+    root.querySelector('[data-wlapp-continue]')?.setAttribute('href', rootPath());
     let revision = 0;
     const safe = (value) => String(value || '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
     const render = async () => {

@@ -8,12 +8,12 @@ const allowedEvents = new Set(["wishlist_add", "wishlist_remove", "wishlist_view
 const requestWindows = new Map();
 
 export const loader = async ({ request }) => {
-  const { session } = await authenticate.public.appProxy(request);
+  const { session, liquid } = await authenticate.public.appProxy(request);
   const url = new URL(request.url);
   const shop = getProxyShop(request, session);
   const record = shop ? await db.wishlistSettings.findUnique({ where: { shop } }) : null;
   const settings = record ? { ...record, customization: safeCustomization(record.customization) } : defaults;
-  if (url.searchParams.get("format") === "page") return wishlistPageResponse(settings);
+  if (url.searchParams.get("format") === "page") return wishlistPageResponse(settings, request, liquid);
   const customerId = getLoggedInCustomerId(request);
   const wishlist = shop && customerId && settings?.customerWishlists !== false ? await getCustomerWishlist(shop, customerId) : null;
   return new Response(JSON.stringify({ ...(settings || defaults), shop, customerId, items: wishlist?.items || [] }), { headers });
@@ -76,18 +76,38 @@ async function catalogItemExists(admin, item) {
 
 function safeCustomization(value) { try { return JSON.parse(value || "{}"); } catch { return {}; } }
 
-function escapeHtml(value) { return String(value).replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character])); }
-
-function wishlistPageResponse(config) {
-  const pageSettings = config.customization?.wishlistPage || {};
-  const accentColor = safeColor(pageSettings.accentColor || config.accentColor, "#398b69");
-  const textColor = safeColor(pageSettings.textColor || config.textColor, "#20352b");
-  const pageHeading = escapeHtml(String(pageSettings.title || config.pageHeading || defaults.pageHeading).slice(0, 80));
-  // Both the app-proxy page and theme block use the same state/cart renderer.
-  const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>${pageHeading}</title><link rel="stylesheet" href="/apps/wishlist/assets/styles"></head><body><main class="wlapp-themed-page" data-wishlist-page><header class="wlapp-themed-page__header"><div><h1>${pageHeading}</h1><p data-wlapp-page-summary role="status">Loading your saved items…</p></div><div><button type="button" data-wlapp-share>Share wishlist</button> <button type="button" data-wlapp-clear>Clear wishlist</button> <a href="/">Continue shopping</a></div></header><p role="status" data-wlapp-page-status></p><div class="wlapp-themed-grid" data-wlapp-page-grid></div><noscript>Please enable JavaScript to view your wishlist.</noscript></main><script src="/apps/wishlist/assets/script" defer></script></body></html>`;
-  return new Response(html.replace('<main class=', `<main style="--wlapp-page-accent:${accentColor};--wlapp-page-text:${textColor}" class=`), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+function wishlistPageResponse(_config, request, liquid) {
+  const proxyPrefix = safeProxyPrefix(new URL(request.url).searchParams.get("path_prefix"));
+  const html = `
+    <link rel="stylesheet" href="${proxyPrefix}/assets/styles">
+    <section class="wlapp-storefront-page wlapp-themed-page" data-wishlist-page>
+      <div class="wlapp-page-shell">
+        <header class="wlapp-themed-page__header">
+          <div class="wlapp-page-intro">
+            <p class="wlapp-themed-page__eyebrow">SAVED FOR LATER</p>
+            <h1 class="wlapp-page-title" data-wlapp-page-heading>My wishlist</h1>
+            <p class="wlapp-page-summary" data-wlapp-page-summary role="status">Loading your saved items…</p>
+          </div>
+          <nav class="wlapp-page-actions" aria-label="Wishlist actions">
+            <button class="wlapp-page-action" type="button" data-wlapp-share>Share wishlist</button>
+            <button class="wlapp-page-action wlapp-page-action--quiet" type="button" data-wlapp-clear>Clear wishlist</button>
+            <a class="wlapp-page-action wlapp-page-action--primary" data-wlapp-continue href="/">Continue shopping</a>
+          </nav>
+        </header>
+        <p class="wlapp-page-status" role="status" data-wlapp-page-status></p>
+        <div class="wlapp-themed-grid" data-wlapp-page-grid></div>
+        <noscript><p>Please enable JavaScript to view your wishlist.</p></noscript>
+      </div>
+    </section>
+    <script src="${proxyPrefix}/assets/script" defer></script>
+  `;
+  return liquid(html, { layout: true, headers: { "Cache-Control": "no-store" } });
 }
 
-function safeColor(value, fallback) {
-  return /^#[0-9a-f]{6}$/i.test(String(value || "")) ? String(value) : fallback;
+function safeProxyPrefix(value) {
+  const prefix = String(value || "");
+  return /^\/(?:a|apps|community|tools)\/[a-z0-9_-]{1,30}$/i.test(prefix)
+    ? prefix
+    : "/apps/wishlist";
 }
+
